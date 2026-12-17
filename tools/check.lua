@@ -39,6 +39,10 @@ for i, app in ipairs(list) do
                 if type(url) ~= "string" or not url:match("^https://") then bad(where, "file " .. tostring(name) .. " needs an https:// link") end
             end
         end
+        if app.kind ~= nil and app.kind ~= "tool" then bad(where, "kind must be \"tool\" (or left out)") end
+        if app.kind == "tool" and (type(app.command) ~= "string" or not app.command:match("^[%w_%-]+$")) then
+            bad(where, "a Shell tool needs a command (letters, numbers, - and _)")
+        end
         if app.badge ~= nil and not BADGES[app.badge] then bad(where, "badge must be \"official\" or \"verified\"") end
         if app.size ~= nil and type(app.size) ~= "number" then bad(where, "size must be a number") end
         for _, k in ipairs({ "icon", "iconBig" }) do
