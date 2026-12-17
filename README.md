@@ -24,6 +24,8 @@ Add an entry to `apps.cfg`:
     needs = "A speaker",           -- optional: shown on the app's page
     eula = "phoenix",              -- optional: a licence to agree to first ("phoenix" = the
                                    -- Phoenix Software licence, a link to a text file, or the text)
+    badge = "verified",            -- optional, set by Phoenix Software only: "official" for our
+                                   -- own apps, "verified" for apps we've checked
     icon = { ... },                -- optional: 4x2 icon, see Phoenix OS's tools/mkicon.py
     iconBig = { ... },             -- optional: 6x3 icon for big screens
 },
