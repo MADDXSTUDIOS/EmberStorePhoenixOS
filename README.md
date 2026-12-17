@@ -40,3 +40,13 @@ Apps install into `/opt/<id>` and appear under **Start → Programs**. Only admi
 - Save your app's files under the user's home folder (`/usr/<name>/`), not the root of the disk. `phoenix.user()` gives the name; `phoenix` is only there on Phoenix OS.
 - `settings.save()` already goes to the user's own settings file on Phoenix OS.
 - Leave updating to the store: don't overwrite your own file when installed in `/opt`.
+
+## Checking the list
+
+`apps.cfg` goes live on every Phoenix OS computer as soon as it's pushed, so check it first:
+
+    lua tools/check.lua
+
+GitHub also runs this check on every push and pull request (Actions tab). If it ever fails,
+fix the list straight away. Phoenix OS keeps showing the last list that worked until then.
+

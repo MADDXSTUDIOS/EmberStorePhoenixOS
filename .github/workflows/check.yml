@@ -1,0 +1,11 @@
+# Checks apps.cfg on every push and pull request, so a broken list is caught (and, with
+# branch protection on main, a pull request can't be merged until it passes).
+name: Check apps.cfg
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y lua5.2
+      - run: lua5.2 tools/check.lua apps.cfg
