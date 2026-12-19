@@ -1,6 +1,6 @@
 -- Sticky Notes: little yellow notes that stay on your desktop. Each note is its own
 -- frameless window (drag the orange strip to move it) and saves itself as you type
--- (in .notes in your home folder). Every note comes back when you sign in.
+-- (in .notes in your home folder). Notes still open come back when you sign in.
 -- + makes another note, x closes this one, and the corner at the bottom right resizes
 -- it (the size is kept, next to the note, in note-N.size). A note left empty is
 -- deleted when closed.
@@ -33,20 +33,34 @@ local function newNotePath()
     return "/" .. fs.combine(DIR, ("note-%d.txt"):format(n))
 end
 
+-- A note closed with its x is kept but put away (note-N.closed next to it): it doesn't
+-- come back at sign-in. Opening Sticky Notes from the Start menu brings them all back.
+local function closedMark(p) return (p:gsub("%.txt$", ".closed")) end
+
 -- Which note is this window? Open the rest in windows of their own.
 local path
 if type(arg) == "string" and arg:sub(1, 1) == "/" then
     path = arg
 else
     local notes = allNotes()
+    if arg == "::restore" then
+        -- at sign-in: only the notes that were still open
+        local open = {}
+        for _, n in ipairs(notes) do
+            if not fs.exists(closedMark("/" .. n)) then open[#open + 1] = n end
+        end
+        notes = open
+        if #notes == 0 then return end
+    end
     if #notes == 0 then
-        if arg == "::restore" then return end
         path = newNotePath()
     else
         path = "/" .. notes[1]
         for i = 2, #notes do phoenix.launch("notes", "/" .. notes[i]) end
     end
 end
+-- it's open now
+if fs.exists(closedMark(path)) then fs.delete(closedMark(path)) end
 
 local area, dirty
 local sizePath = path:gsub("%.txt$", ".size")
@@ -154,8 +168,14 @@ save()
 lastSize = (function() local w, h = t.getSize() return w .. " " .. h end)()
 ui.run(form)
 save()
--- closed with nothing written in it: not worth keeping
+-- (only reached when the note's x is pressed: signing out or shutting down ends the
+-- program before this, so those notes are still open next time)
 if not area:getText():match("%S") then
+    -- closed with nothing written in it: not worth keeping
     if fs.exists(path) then fs.delete(path) end
     if fs.exists(sizePath) then fs.delete(sizePath) end
+    if fs.exists(closedMark(path)) then fs.delete(closedMark(path)) end
+else
+    local f = fs.open(closedMark(path), "w")
+    if f then f.write("closed") f.close() end
 end
